@@ -1,0 +1,88 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  instagramProfiles InstagramProfile[]
+}
+
+model InstagramProfile {
+  id                   String   @id @default(cuid())
+  userId               String
+  username             String
+  profileUrl           String
+  displayName          String?
+  profileImageUrl      String?
+  followerCount        Int?
+  followingCount       Int?
+  bio                  String?
+  monitoringEnabled    Boolean  @default(false)
+  monitorPosts         Boolean  @default(true)
+  monitorReels         Boolean  @default(true)
+  monitoringStartedAt  DateTime?
+  lastCheckedAt        DateTime?
+  lastSuccessfulCheckAt DateTime?
+  lastError            String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  media         InstagramMedia[]
+  monitoringEvents MonitoringEvent[]
+
+  @@index([userId])
+  @@index([monitoringEnabled])
+}
+
+model InstagramMedia {
+  id             String   @id @default(cuid())
+  profileId      String
+  externalMediaId String
+  permalink      String
+  mediaType      String
+  thumbnailUrl   String?
+  publishedAt    DateTime?
+  firstSeenAt    DateTime @default(now())
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  profile InstagramProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  monitoringEvents MonitoringEvent[]
+
+  @@unique([profileId, externalMediaId])
+  @@index([profileId])
+  @@index([externalMediaId])
+}
+
+model MonitoringEvent {
+  id                String   @id @default(cuid())
+  profileId         String
+  mediaId           String?
+  eventType         String
+  detectedAt        DateTime @default(now())
+  notificationStatus String  @default("pending")
+  notificationSentAt DateTime?
+  createdAt         DateTime @default(now())
+
+  profile InstagramProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  media   InstagramMedia?  @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+
+  @@index([profileId])
+  @@index([mediaId])
+  @@index([detectedAt])
+  @@index([notificationStatus])
+}
