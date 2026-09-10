@@ -88,8 +88,9 @@ export class InstagramPublicFetcher {
       if (error instanceof InstagramPublicDataError) {
         throw error
       }
+      console.error('[InstagramFetcher] Detailed error:', error)
       throw new InstagramPublicDataError(
-        'Network error while fetching profile',
+        error instanceof Error ? error.message : 'Network error while fetching profile',
         'NETWORK_ERROR'
       )
     }

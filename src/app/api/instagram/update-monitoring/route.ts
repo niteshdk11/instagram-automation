@@ -1,27 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { verifyToken } from '@/lib/auth/jwt'
+import { requireAuth } from '@/lib/auth/helpers'
 import { prisma } from '@/lib/db/prisma'
 
 export async function POST(request: NextRequest) {
   try {
-    // Verify authentication
-    const token = request.cookies.get('auth_token')?.value ||
-      request.headers.get('authorization')?.replace('Bearer ', '')
-
-    if (!token) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      )
-    }
-
-    const payload = await verifyToken(token)
-    if (!payload) {
-      return NextResponse.json(
-        { error: 'Invalid token' },
-        { status: 401 }
-      )
-    }
+    const { userId } = await requireAuth()
 
     const body = await request.json()
     const { profileId, monitoringEnabled, monitorPosts, monitorReels } = body
@@ -37,7 +20,16 @@ export async function POST(request: NextRequest) {
     const profile = await prisma.instagramProfile.findFirst({
       where: {
         id: profileId,
-        userId: payload.userId
+        userId: userId
+      },
+      select: {
+        id: true,
+        userId: true,
+        username: true,
+        monitoringEnabled: true,
+        monitorPosts: true,
+        monitorReels: true,
+        monitoringStartedAt: true
       }
     })
 
@@ -77,6 +69,12 @@ export async function POST(request: NextRequest) {
     })
   } catch (error) {
     console.error('Update monitoring error:', error)
+    if (error instanceof Error && error.message === 'Unauthorized') {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      )
+    }
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

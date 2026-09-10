@@ -1,13 +1,18 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
+import { authClient } from '@/lib/auth/client'
 
 export default function AuthHeader() {
   const router = useRouter()
 
   const handleLogout = async () => {
-    await fetch('/api/auth/logout', { method: 'POST' })
-    router.push('/login')
+    try {
+      await authClient.signOut()
+      router.push('/auth/sign-in')
+    } catch (error) {
+      console.error('Logout error:', error)
+    }
   }
 
   return (

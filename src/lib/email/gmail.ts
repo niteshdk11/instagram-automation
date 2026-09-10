@@ -1,4 +1,4 @@
-import { NewMediaDetectedEmailData, EmailService } from './types'
+import { NewMediaDetectedEmailData, BatchNewMediaDetectedEmailData, EmailService } from './types'
 import * as nodemailer from 'nodemailer'
 
 /**
@@ -65,6 +65,35 @@ export class GmailService implements EmailService {
   }
 
   /**
+   * Send batch email notification for multiple new media items
+   */
+  async sendBatchNewMediaDetectedEmail(data: BatchNewMediaDetectedEmailData): Promise<void> {
+    if (!this.transporter) {
+      console.warn('Email transporter not initialized, skipping email send')
+      return
+    }
+
+    const recipientEmail = GmailService.NOTIFICATION_EMAIL || GmailService.GMAIL_USER
+
+    if (!recipientEmail) {
+      console.warn('No recipient email configured, skipping email send')
+      return
+    }
+
+    const count = data.mediaItems.length
+    const subject = `InitialTrust — ${count} New Instagram Content Detected for @${data.username}`
+    const body = this.buildBatchEmailBody(data)
+
+    try {
+      await this.sendEmail(recipientEmail, subject, body)
+      console.log(`Batch email sent successfully to ${recipientEmail} for @${data.username} (${count} items)`)
+    } catch (error) {
+      console.error('Failed to send batch email:', error)
+      throw error
+    }
+  }
+
+  /**
    * Build email body
    */
   private buildEmailBody(data: NewMediaDetectedEmailData): string {
@@ -85,6 +114,41 @@ Post URL: ${data.permalink}
 ---
 This is an automated notification from InitialTrust.
 `.trim()
+  }
+
+  /**
+   * Build batch email body for multiple media items
+   */
+  private buildBatchEmailBody(data: BatchNewMediaDetectedEmailData): string {
+    const displayName = data.displayName || data.username
+    const detectedAt = data.detectedAt.toLocaleString()
+    const count = data.mediaItems.length
+
+    let body = `
+${count} new public Instagram content items detected for @${data.username}.
+
+Username: @${data.username}
+Display Name: ${displayName}
+Detected at: ${detectedAt}
+
+---
+New Content:
+`.trim()
+
+    data.mediaItems.forEach((item, index) => {
+      const mediaTypeLower = item.mediaType.toLowerCase()
+      body += `
+${index + 1}. ${item.mediaType}
+   URL: ${item.permalink}`
+    })
+
+    body += `
+
+---
+This is an automated notification from InitialTrust.
+`
+
+    return body
   }
 
   /**

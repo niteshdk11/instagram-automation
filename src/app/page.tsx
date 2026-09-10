@@ -2,18 +2,21 @@
 
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { authClient } from '@/lib/auth/client'
 
 export default function Home() {
   const router = useRouter()
 
   useEffect(() => {
-    // Check if user is authenticated
-    const token = document.cookie.includes('auth_token')
-    if (token) {
-      router.push('/dashboard')
-    } else {
-      router.push('/login')
-    }
+    authClient.getSession().then(({ data }) => {
+      if (data?.session) {
+        router.push('/dashboard')
+      } else {
+        router.push('/auth/sign-in')
+      }
+    }).catch(() => {
+      router.push('/auth/sign-in')
+    })
   }, [router])
 
   return (

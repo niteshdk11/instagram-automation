@@ -1,8 +1,30 @@
 @import "tailwindcss";
+@import "@neondatabase/auth-ui/tailwind";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+:root,
+.dark {
+  --background: #08080a;
+  --foreground: #f4f4f6;
+  --card: #0e0f12;
+  --card-foreground: #f4f4f6;
+  --popover: #0e0f12;
+  --popover-foreground: #f4f4f6;
+  --primary: #00e599;
+  --primary-foreground: #000000;
+  --secondary: #16171b;
+  --secondary-foreground: #f4f4f6;
+  --muted: #141519;
+  --muted-foreground: #8a8f98;
+  --accent: #18191e;
+  --accent-foreground: #f4f4f6;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #1e2026;
+  --input: #121316;
+  --ring: #00e599;
+  --radius: 0.625rem;
+
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -12,15 +34,28 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+body {
+  background-color: #08080a;
+  color: #f4f4f6;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: dark;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Custom scrollbar for pitch black theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #08080a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e2026;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2b2e36;
 }

@@ -13,7 +13,11 @@ datasource db {
 
 model User {
   id        String   @id @default(cuid())
+  name      String?
   email     String   @unique
+  password  String?
+  image     String?
+  role      String?  @default("user")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -30,6 +34,8 @@ model InstagramProfile {
   followerCount        Int?
   followingCount       Int?
   bio                  String?
+  verified             Boolean  @default(false)
+  category             String?
   monitoringEnabled    Boolean  @default(false)
   monitorPosts         Boolean  @default(true)
   monitorReels         Boolean  @default(true)
@@ -79,7 +85,7 @@ model MonitoringEvent {
   createdAt         DateTime @default(now())
 
   profile InstagramProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  media   InstagramMedia?  @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+  media   InstagramMedia?  @relation(fields: [mediaId], references: [id], onDelete: Cascade)
 
   @@index([profileId])
   @@index([mediaId])

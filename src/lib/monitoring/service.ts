@@ -57,8 +57,25 @@ export class MonitoringService {
     })
 
     try {
-      // Fetch current media from Instagram
+      // Fetch current profile and media from Instagram
+      const profileData = await InstagramPublicFetcher.fetchProfile(profile.username)
       const currentMedia = await InstagramPublicFetcher.fetchRecentMedia(profile.username)
+
+      // Update profile stats (followers, following, etc.)
+      if (profileData.status === 'ok') {
+        await prisma.instagramProfile.update({
+          where: { id: profileId },
+          data: {
+            displayName: profileData.displayName,
+            profileImageUrl: profileData.profilePicture,
+            followerCount: profileData.followers,
+            followingCount: profileData.following,
+            bio: profileData.bio,
+            verified: profileData.verified,
+            category: profileData.category
+          }
+        })
+      }
 
       // Filter based on monitoring settings
       const filteredMedia = currentMedia.filter(media => {
@@ -79,6 +96,11 @@ export class MonitoringService {
 
       // Detect new media
       const newMedia = await this.detectNewMedia(profile, filteredMedia)
+
+      // Send combined email notification if new media detected
+      if (newMedia.length > 0) {
+        await this.sendBatchNotification(profile, newMedia)
+      }
 
       // Update last successful check time
       await prisma.instagramProfile.update({
@@ -205,7 +227,7 @@ export class MonitoringService {
           }
         })
 
-        // Create monitoring event with idempotency check
+        // Create monitoring event with idempotency check (no notification here)
         await this.createMonitoringEvent(profile.id, newMedia.id, 'NEW_MEDIA_DETECTED')
 
         createdMedia.push(newMedia)
@@ -242,10 +264,6 @@ export class MonitoringService {
 
       if (existingEvent) {
         console.log(`Event already exists for media ${mediaId}, skipping event creation`)
-        // If notification wasn't sent, try to send it
-        if (existingEvent.notificationStatus === 'pending' || existingEvent.notificationStatus === 'failed') {
-          await this.triggerNotification(existingEvent)
-        }
         return existingEvent
       }
 
@@ -259,9 +277,6 @@ export class MonitoringService {
         }
       })
 
-      // Trigger notification (will be implemented separately)
-      await this.triggerNotification(event)
-
       return event
     } catch (error) {
       console.error('Error creating monitoring event:', error)
@@ -270,54 +285,55 @@ export class MonitoringService {
   }
 
   /**
-   * Trigger notification for a monitoring event
+   * Send batch notification for multiple new media items
    */
-  private static async triggerNotification(event: any) {
+  private static async sendBatchNotification(profile: any, newMedia: any[]) {
     try {
-      // Get event details
-      const eventWithDetails = await prisma.monitoringEvent.findUnique({
-        where: { id: event.id },
-        include: {
-          profile: {
-            include: {
-              user: true
-            }
-          },
-          media: true
-        }
-      })
-
-      if (!eventWithDetails) {
-        throw new Error('Event not found')
-      }
-
-      // Send email notification using GmailService
       const emailService = new GmailService()
-      await emailService.sendNewMediaDetectedEmail({
-        username: eventWithDetails.profile.username,
-        displayName: eventWithDetails.profile.displayName || undefined,
-        mediaType: eventWithDetails.media?.mediaType === 'POST' ? 'POST' : 'REEL',
-        permalink: eventWithDetails.media?.permalink || '',
-        detectedAt: eventWithDetails.detectedAt,
-        recipientEmail: eventWithDetails.profile.user.email
+
+      const mediaItems = newMedia.map(media => ({
+        mediaType: media.mediaType,
+        permalink: media.permalink
+      }))
+
+      await emailService.sendBatchNewMediaDetectedEmail({
+        username: profile.username,
+        displayName: profile.displayName || undefined,
+        mediaItems,
+        detectedAt: new Date(),
+        recipientEmail: profile.user.email
       })
 
-      // Update notification status to sent
-      await prisma.monitoringEvent.update({
-        where: { id: event.id },
+      // Update all notification statuses to sent
+      await prisma.monitoringEvent.updateMany({
+        where: {
+          profileId: profile.id,
+          mediaId: {
+            in: newMedia.map(m => m.id)
+          },
+          eventType: 'NEW_MEDIA_DETECTED',
+          notificationStatus: 'pending'
+        },
         data: {
           notificationStatus: 'sent',
           notificationSentAt: new Date()
         }
       })
 
-      console.log(`Notification sent for event ${event.id}`)
+      console.log(`Batch notification sent for @${profile.username} (${newMedia.length} items)`)
     } catch (error) {
-      console.error('Error triggering notification:', error)
+      console.error('Error sending batch notification:', error)
 
-      // Update notification status to failed
-      await prisma.monitoringEvent.update({
-        where: { id: event.id },
+      // Update all notification statuses to failed
+      await prisma.monitoringEvent.updateMany({
+        where: {
+          profileId: profile.id,
+          mediaId: {
+            in: newMedia.map(m => m.id)
+          },
+          eventType: 'NEW_MEDIA_DETECTED',
+          notificationStatus: 'pending'
+        },
         data: {
           notificationStatus: 'failed'
         }
