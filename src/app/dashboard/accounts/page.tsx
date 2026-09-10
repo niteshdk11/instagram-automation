@@ -27,12 +27,19 @@ export default function AccountsPage() {
   const [accounts, setAccounts] = useState<Account[]>([])
   const [showAddModal, setShowAddModal] = useState(false)
   const [addingAccount, setAddingAccount] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   useEffect(() => {
     loadAccounts()
   }, [])
 
   const loadAccounts = async () => {
+    setLoading(true)
     try {
       const response = await fetch('/api/accounts')
       const data = await response.json()
@@ -41,6 +48,8 @@ export default function AccountsPage() {
       }
     } catch (error) {
       console.error('Failed to load accounts:', error)
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -248,13 +257,20 @@ export default function AccountsPage() {
           </div>
 
           <div className="bg-[#0e0f12] border border-[#1e2026] rounded-xl p-6 shadow-sm">
-            <AccountsList
-              accounts={accounts}
-              onDelete={handleDeleteAccount}
-              onToggleMonitoring={handleToggleMonitoring}
-              onTogglePosts={handleTogglePosts}
-              onToggleReels={handleToggleReels}
-            />
+            {loading ? (
+              <div className="flex items-center justify-center py-12">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#00e599]"></div>
+                <span className="ml-3 text-[#8a8f98]">Loading accounts...</span>
+              </div>
+            ) : (
+              <AccountsList
+                accounts={accounts}
+                onDelete={handleDeleteAccount}
+                onToggleMonitoring={handleToggleMonitoring}
+                onTogglePosts={handleTogglePosts}
+                onToggleReels={handleToggleReels}
+              />
+            )}
           </div>
         </div>
       </div>

@@ -23,6 +23,11 @@ interface MonitoringEvent {
 export default function ActivityPage() {
   const [events, setEvents] = useState<MonitoringEvent[]>([])
   const [loading, setLoading] = useState(true)
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   useEffect(() => {
     loadEvents()
@@ -75,14 +80,14 @@ export default function ActivityPage() {
         <div className="max-w-4xl mx-auto">
           <div className="mb-6">
             <h1 className="text-2xl font-bold text-white tracking-tight">Activity Log</h1>
-            <p className="text-sm text-[#8a8f98] mt-1">Live monitoring events and notification dispatch history</p>
+            <p className="text-sm text-[#8a8f98]">Monitoring events and notifications</p>
           </div>
 
           <div className="bg-[#0e0f12] border border-[#1e2026] rounded-xl p-6 shadow-sm">
             {loading ? (
-              <div className="text-center py-12 text-[#8a8f98]">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#00e599] mx-auto mb-3"></div>
-                <p className="text-sm">Loading activity...</p>
+              <div className="flex items-center justify-center py-12">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#00e599]"></div>
+                <span className="ml-3 text-[#8a8f98]">Loading activity...</span>
               </div>
             ) : events.length === 0 ? (
               <div className="text-center py-12 text-[#8a8f98]">

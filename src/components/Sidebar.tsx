@@ -2,25 +2,23 @@
 
 import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { authClient } from '@/lib/auth/client'
+import { useState, useEffect } from 'react'
 
 export default function Sidebar() {
   const pathname = usePathname()
   const router = useRouter()
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const handleLogout = async () => {
     try {
-      await authClient.signOut({
-        fetchOptions: {
-          onSuccess: () => {
-            window.location.href = '/auth/sign-in'
-          },
-        },
-      })
+      await fetch('/api/auth/logout', { method: 'POST' })
+      router.push('/login')
     } catch (error) {
       console.error('Logout error:', error)
-    } finally {
-      window.location.href = '/auth/sign-in'
     }
   }
 
@@ -31,9 +29,13 @@ export default function Sidebar() {
     { path: '/profile', label: 'Profile', icon: '👤' },
   ]
 
+  if (!mounted) {
+    return null
+  }
+
   return (
-    <div className="w-64 bg-[#08080a] border-r border-[#16171b] h-screen fixed left-0 top-0 flex flex-col z-20">
-      {/* Brand / Logo */}
+    <div className="w-64 bg-[#08080a] border-r border-[#16171b] h-screen fixed left-0 top-0 flex flex-col">
+      {/* Logo */}
       <div className="p-6 border-b border-[#16171b]">
         <div className="flex items-center gap-2.5">
           <div className="w-2.5 h-2.5 rounded-full bg-[#00e599] shadow-[0_0_12px_#00e599]"></div>
@@ -52,8 +54,8 @@ export default function Sidebar() {
                 <Link
                   href={item.path}
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm transition-all ${isActive
-                      ? 'bg-[#131418] text-[#00e599] font-medium border-l-2 border-[#00e599]'
-                      : 'text-[#8a8f98] hover:text-[#f4f4f6] hover:bg-[#0e0f12]'
+                    ? 'bg-[#131418] text-[#00e599] font-medium border-l-2 border-[#00e599]'
+                    : 'text-[#8a8f98] hover:text-[#f4f4f6] hover:bg-[#0e0f12]'
                     }`}
                 >
                   <span className="text-base">{item.icon}</span>
