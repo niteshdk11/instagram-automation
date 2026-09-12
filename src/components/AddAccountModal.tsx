@@ -212,7 +212,7 @@ export default function AddAccountModal({ isOpen, onClose, onAdd, loading, exist
       onClick={onClose}
     >
       <div
-        className="bg-[#0e0f12] border border-[#1e2026] rounded-xl p-6 w-full max-w-md shadow-2xl text-[#f4f4f6]"
+        className="bg-[#0e0f12] border border-[#1e2026] rounded-xl p-4 lg:p-6 w-full max-w-md shadow-2xl text-[#f4f4f6] max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex justify-between items-center mb-4">

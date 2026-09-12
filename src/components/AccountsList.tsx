@@ -61,7 +61,7 @@ export default function AccountsList({
             onClick={() => handleAccountClick(account.id)}
             className="bg-[#121316] border border-[#1e2026] rounded-lg p-4 hover:border-[#2b2e36] transition-all cursor-pointer"
           >
-            <div className="flex items-start gap-4">
+            <div className="flex flex-col sm:flex-row items-start gap-4">
               {/* Profile Picture */}
               {account.profileImageUrl && (
                 <img
@@ -73,7 +73,7 @@ export default function AccountsList({
 
               {/* Account Info */}
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <h3 className="font-semibold text-white truncate">
                     @{account.username}
                   </h3>
@@ -113,7 +113,7 @@ export default function AccountsList({
               </div>
 
               {/* Actions */}
-              <div className="flex flex-col gap-2 items-end" onClick={(e) => e.stopPropagation()}>
+              <div className="flex flex-row sm:flex-col gap-2 sm:gap-2 items-center sm:items-end mt-3 sm:mt-0" onClick={(e) => e.stopPropagation()}>
                 {/* Delete Button */}
                 <button
                   onClick={() => onDelete(account.id)}
@@ -130,7 +130,7 @@ export default function AccountsList({
                     : 'bg-[#1e2025] text-[#8a8f98] border border-[#2a2d35] hover:bg-[#252830]'
                     }`}
                 >
-                  {account.monitoringEnabled ? '● Monitoring ON' : '○ Monitoring OFF'}
+                  {account.monitoringEnabled ? '● ON' : '○ OFF'}
                 </button>
               </div>
             </div>
@@ -138,7 +138,7 @@ export default function AccountsList({
             {/* Monitoring Settings */}
             {account.monitoringEnabled && (
               <div className="mt-3 pt-3 border-t border-[#22252b]" onClick={(e) => e.stopPropagation()}>
-                <div className="flex gap-4">
+                <div className="flex flex-wrap gap-4">
                   <label className="flex items-center gap-2 cursor-pointer text-xs text-[#c0c4cc]">
                     <input
                       type="checkbox"
