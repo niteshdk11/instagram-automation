@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/auth/helpers'
-import { InstagramPublicFetcher } from '@/lib/instagram/fetcher'
-import { InstagramPublicDataError } from '@/lib/instagram/types'
 import { AppError, ValidationError, handleApiError, logError } from '@/lib/errors'
 
 export async function POST(request: NextRequest) {
@@ -15,61 +13,70 @@ export async function POST(request: NextRequest) {
       throw new ValidationError('Username is required')
     }
 
-    // Fetch profile data from Instagram
-    const profileData = await InstagramPublicFetcher.fetchProfile(username)
+    // Call external Playwright service for profile data
+    const externalServiceUrl = process.env.INSTAGRAM_API_URL || 'http://localhost:8080'
+    const response = await fetch(`${externalServiceUrl}/api/fetch-instagram`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username })
+    })
+
+    if (!response.ok) {
+      throw new Error(`External service error: ${response.status}`)
+    }
+
+    const { success, data, error } = await response.json()
+
+    if (!success) {
+      throw new Error(`Failed to fetch profile: ${error}`)
+    }
 
     // Handle different profile statuses
-    if (profileData.status === 'not_found') {
+    if (data.isNotFound) {
       return NextResponse.json({
         error: 'Instagram profile not found',
         code: 'PROFILE_NOT_FOUND',
-        username: profileData.username
+        username: data.username
       }, { status: 404 })
     }
 
-    if (profileData.status === 'private') {
+    if (data.isPrivate) {
       // For private profiles, return without creating profile record
-      // Private accounts cannot be monitored
       return NextResponse.json({
         error: 'This account is private and cannot be monitored',
         code: 'PRIVATE_PROFILE',
-        username: profileData.username,
+        username: data.username,
         profileData: {
-          username: profileData.username,
-          profilePicture: profileData.profilePicture,
-          followers: profileData.followers,
-          following: profileData.following
+          username: data.username,
+          profilePicture: data.profilePic,
+          followers: data.followers,
+          following: data.following
         }
       }, { status: 403 })
     }
 
     // Public profile - return data for preview (no auto-save)
-    const mediaItems = []
-    const allMedia = [...profileData.posts, ...profileData.reels].slice(0, 10)
-
-    for (const media of allMedia) {
-      mediaItems.push({
-        id: media.id,
-        externalMediaId: media.id,
-        permalink: media.url,
-        mediaType: media.type.toUpperCase() as 'POST' | 'REEL',
-        thumbnailUrl: media.thumbnail,
-        publishedAt: null,
-        firstSeenAt: new Date().toISOString()
-      })
-    }
+    const mediaItems = data.posts.slice(0, 10).map((post: any) => ({
+      id: post.id,
+      externalMediaId: post.id,
+      permalink: post.url,
+      mediaType: post.type.toUpperCase() as 'POST' | 'REEL',
+      thumbnailUrl: post.thumbnail,
+      publishedAt: null,
+      firstSeenAt: new Date().toISOString()
+    }))
 
     return NextResponse.json({
       profile: {
-        username: profileData.username,
-        profileUrl: profileData.profileUrl,
-        displayName: profileData.displayName,
-        profileImageUrl: profileData.profilePicture,
-        followerCount: profileData.followers,
-        followingCount: profileData.following,
-        bio: profileData.bio,
-        verified: profileData.verified,
-        category: profileData.category
+        username: data.username,
+        profileUrl: `https://www.instagram.com/${data.username}/`,
+        displayName: data.displayName,
+        profileImageUrl: data.profilePic,
+        followerCount: data.followers,
+        followingCount: data.following,
+        bio: data.bio,
+        verified: data.verified,
+        category: data.category
       },
       media: mediaItems,
       status: 'ok'
@@ -81,13 +88,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
-      )
-    }
-
-    if (error instanceof InstagramPublicDataError) {
-      return NextResponse.json(
-        { error: error.message, code: error.code },
-        { status: 400 }
       )
     }
 

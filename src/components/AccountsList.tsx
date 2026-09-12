@@ -1,5 +1,7 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
+
 interface Account {
   id: string
   username: string
@@ -31,11 +33,17 @@ export default function AccountsList({
   onTogglePosts,
   onToggleReels
 }: AccountsListProps) {
+  const router = useRouter()
+
   const formatNumber = (num?: number) => {
     if (!num) return '0'
     if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`
     if (num >= 1000) return `${(num / 1000).toFixed(1)}K`
     return num.toString()
+  }
+
+  const handleAccountClick = (accountId: string) => {
+    router.push(`/dashboard/accounts/${accountId}`)
   }
 
   return (
@@ -50,7 +58,8 @@ export default function AccountsList({
         accounts.map((account) => (
           <div
             key={account.id}
-            className="bg-[#121316] border border-[#1e2026] rounded-lg p-4 hover:border-[#2b2e36] transition-all"
+            onClick={() => handleAccountClick(account.id)}
+            className="bg-[#121316] border border-[#1e2026] rounded-lg p-4 hover:border-[#2b2e36] transition-all cursor-pointer"
           >
             <div className="flex items-start gap-4">
               {/* Profile Picture */}
@@ -83,9 +92,16 @@ export default function AccountsList({
                 )}
 
                 {/* Stats */}
-                <div className="flex gap-4 text-xs text-[#8a8f98] mt-2">
-                  <span><strong className="text-white font-medium">{formatNumber(account.followerCount)}</strong> followers</span>
-                  <span><strong className="text-white font-medium">{formatNumber(account.followingCount)}</strong> following</span>
+                <div className="flex gap-6 mt-2">
+                  <div className="text-center">
+                    <div className="text-sm font-bold text-white">{formatNumber(account.followerCount)}</div>
+                    <div className="text-xs text-[#5c6068]">Followers</div>
+                  </div>
+                  <div className="w-px bg-[#2a2d35]"></div>
+                  <div className="text-center">
+                    <div className="text-sm font-bold text-white">{formatNumber(account.followingCount)}</div>
+                    <div className="text-xs text-[#5c6068]">Following</div>
+                  </div>
                 </div>
 
                 {/* Last Check */}
@@ -97,7 +113,7 @@ export default function AccountsList({
               </div>
 
               {/* Actions */}
-              <div className="flex flex-col gap-2 items-end">
+              <div className="flex flex-col gap-2 items-end" onClick={(e) => e.stopPropagation()}>
                 {/* Delete Button */}
                 <button
                   onClick={() => onDelete(account.id)}
@@ -121,7 +137,7 @@ export default function AccountsList({
 
             {/* Monitoring Settings */}
             {account.monitoringEnabled && (
-              <div className="mt-3 pt-3 border-t border-[#22252b]">
+              <div className="mt-3 pt-3 border-t border-[#22252b]" onClick={(e) => e.stopPropagation()}>
                 <div className="flex gap-4">
                   <label className="flex items-center gap-2 cursor-pointer text-xs text-[#c0c4cc]">
                     <input

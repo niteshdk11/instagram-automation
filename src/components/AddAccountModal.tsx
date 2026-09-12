@@ -133,10 +133,43 @@ export default function AddAccountModal({ isOpen, onClose, onAdd, loading, exist
           setError(data.error || 'Failed to fetch profile')
         }
       } else {
-        setAccountPreview({
-          ...data.profile,
-          status: 'ok'
-        })
+        // Check if the response data indicates private or not found status
+        if (data.success && data.data) {
+          if (data.data.isNotFound) {
+            setAccountPreview({
+              username: data.data.username,
+              status: 'not_found'
+            })
+            setError('Instagram profile not found. Please check the username and try again.')
+          } else if (data.data.isPrivate) {
+            setAccountPreview({
+              username: data.data.username,
+              displayName: data.data.displayName,
+              profileImageUrl: data.data.profilePic,
+              followerCount: data.data.followers,
+              followingCount: data.data.following,
+              status: 'private'
+            })
+            setError('This account is private. Automation is not available for private accounts.')
+          } else {
+            setAccountPreview({
+              username: data.data.username,
+              displayName: data.data.displayName,
+              profileImageUrl: data.data.profilePic,
+              followerCount: data.data.followers,
+              followingCount: data.data.following,
+              bio: data.data.bio,
+              verified: data.data.verified,
+              category: data.data.category,
+              status: 'ok'
+            })
+          }
+        } else {
+          setAccountPreview({
+            ...data.profile,
+            status: 'ok'
+          })
+        }
       }
     } catch (error: any) {
       // Ignore abort errors (user continued typing)
@@ -245,9 +278,17 @@ export default function AddAccountModal({ isOpen, onClose, onAdd, loading, exist
                 </div>
                 <div className="text-3xl mb-2">🔒</div>
                 <p className="text-sm font-semibold text-white">@{accountPreview.username}</p>
-                <p className="text-xs text-[#8a8f98] mt-1">
-                  {formatNumber(accountPreview.followerCount)} followers
-                </p>
+                <div className="flex justify-center gap-6 mt-3">
+                  <div className="text-center">
+                    <div className="text-lg font-bold text-white">{formatNumber(accountPreview.followerCount)}</div>
+                    <div className="text-xs text-[#5c6068]">Followers</div>
+                  </div>
+                  <div className="w-px bg-[#2a2d35]"></div>
+                  <div className="text-center">
+                    <div className="text-lg font-bold text-white">{formatNumber(accountPreview.followingCount)}</div>
+                    <div className="text-xs text-[#5c6068]">Following</div>
+                  </div>
+                </div>
                 <div className="mt-3 p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg">
                   <p className="text-xs text-amber-300">
                     This account is private and cannot be monitored
@@ -279,9 +320,16 @@ export default function AddAccountModal({ isOpen, onClose, onAdd, loading, exist
                 {accountPreview.category && (
                   <p className="text-xs text-[#5c6068]">{accountPreview.category}</p>
                 )}
-                <div className="flex justify-center gap-4 text-xs text-[#8a8f98] mt-2">
-                  <span><strong className="text-white">{formatNumber(accountPreview.followerCount)}</strong> followers</span>
-                  <span><strong className="text-white">{formatNumber(accountPreview.followingCount)}</strong> following</span>
+                <div className="flex justify-center gap-6 mt-3">
+                  <div className="text-center">
+                    <div className="text-lg font-bold text-white">{formatNumber(accountPreview.followerCount)}</div>
+                    <div className="text-xs text-[#5c6068]">Followers</div>
+                  </div>
+                  <div className="w-px bg-[#2a2d35]"></div>
+                  <div className="text-center">
+                    <div className="text-lg font-bold text-white">{formatNumber(accountPreview.followingCount)}</div>
+                    <div className="text-xs text-[#5c6068]">Following</div>
+                  </div>
                 </div>
                 {accountPreview.bio && (
                   <p className="text-xs text-[#c0c4cc] mt-2 italic line-clamp-2">{accountPreview.bio}</p>

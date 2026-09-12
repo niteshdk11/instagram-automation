@@ -134,14 +134,15 @@ export default function Dashboard() {
                       <h3 className="text-lg font-semibold text-white">
                         @{previewProfile.username}
                       </h3>
-                      <div className="mt-2 flex space-x-6 text-sm text-[#8a8f98]">
-                        <div>
-                          <span className="font-semibold text-white">{formatNumber(previewProfile.followers)}</span>
-                          <span className="ml-1">Followers</span>
+                      <div className="flex gap-6 mt-2">
+                        <div className="text-center">
+                          <div className="text-lg font-bold text-white">{formatNumber(previewProfile.followers)}</div>
+                          <div className="text-xs text-[#5c6068]">Followers</div>
                         </div>
-                        <div>
-                          <span className="font-semibold text-white">{formatNumber(previewProfile.following)}</span>
-                          <span className="ml-1">Following</span>
+                        <div className="w-px bg-[#2a2d35]"></div>
+                        <div className="text-center">
+                          <div className="text-lg font-bold text-white">{formatNumber(previewProfile.following)}</div>
+                          <div className="text-xs text-[#5c6068]">Following</div>
                         </div>
                       </div>
                     </div>
@@ -179,14 +180,15 @@ export default function Dashboard() {
                       {previewProfile.category && (
                         <p className="text-xs text-[#5c6068] mt-0.5">{previewProfile.category}</p>
                       )}
-                      <div className="mt-2 flex space-x-6 text-sm text-[#8a8f98]">
-                        <div>
-                          <span className="font-semibold text-white">{formatNumber(previewProfile.followerCount)}</span>
-                          <span className="ml-1">Followers</span>
+                      <div className="flex gap-6 mt-2">
+                        <div className="text-center">
+                          <div className="text-lg font-bold text-white">{formatNumber(previewProfile.followerCount)}</div>
+                          <div className="text-xs text-[#5c6068]">Followers</div>
                         </div>
-                        <div>
-                          <span className="font-semibold text-white">{formatNumber(previewProfile.followingCount)}</span>
-                          <span className="ml-1">Following</span>
+                        <div className="w-px bg-[#2a2d35]"></div>
+                        <div className="text-center">
+                          <div className="text-lg font-bold text-white">{formatNumber(previewProfile.followingCount)}</div>
+                          <div className="text-xs text-[#5c6068]">Following</div>
                         </div>
                       </div>
                       {previewProfile.bio && (
