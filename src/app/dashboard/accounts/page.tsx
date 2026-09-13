@@ -168,29 +168,6 @@ export default function AccountsPage() {
     }
   }
 
-  const handleToggleMonitoring = async (accountId: string, enabled: boolean) => {
-    try {
-      const response = await fetch('/api/instagram/update-monitoring', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          profileId: accountId,
-          monitoringEnabled: enabled
-        })
-      })
-
-      if (!response.ok) {
-        throw new Error('Failed to update monitoring')
-      }
-
-      loadAccounts()
-      toast.success(`Monitoring ${enabled ? 'enabled' : 'disabled'}!`)
-    } catch (error) {
-      console.error('Error updating monitoring:', error)
-      toast.error('Failed to update monitoring')
-    }
-  }
-
   const handleTogglePosts = async (accountId: string, enabled: boolean) => {
     try {
       const response = await fetch('/api/instagram/update-monitoring', {
@@ -261,7 +238,6 @@ export default function AccountsPage() {
           <AccountsList
             accounts={accounts}
             onDelete={handleDeleteAccount}
-            onToggleMonitoring={handleToggleMonitoring}
             onTogglePosts={handleTogglePosts}
             onToggleReels={handleToggleReels}
           />

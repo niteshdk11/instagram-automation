@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { Users, Trash2, CheckCircle, XCircle } from 'lucide-react'
+import { Users, Trash2, CheckCircle } from 'lucide-react'
 
 interface Account {
   id: string
@@ -22,7 +22,6 @@ interface Account {
 interface AccountsListProps {
   accounts: Account[]
   onDelete: (accountId: string) => void
-  onToggleMonitoring: (accountId: string, enabled: boolean) => void
   onTogglePosts: (accountId: string, enabled: boolean) => void
   onToggleReels: (accountId: string, enabled: boolean) => void
 }
@@ -30,7 +29,6 @@ interface AccountsListProps {
 export default function AccountsList({
   accounts,
   onDelete,
-  onToggleMonitoring,
   onTogglePosts,
   onToggleReels
 }: AccountsListProps) {
@@ -127,17 +125,6 @@ export default function AccountsList({
                   Delete
                 </button>
 
-                {/* Automation Toggle */}
-                <button
-                  onClick={() => onToggleMonitoring(account.id, !account.monitoringEnabled)}
-                  className={`text-xs px-3 py-1.5 rounded-md font-medium transition-all flex items-center gap-1 ${account.monitoringEnabled
-                    ? 'bg-[#00e599]/15 text-[#00e599] border border-[#00e599]/30 hover:bg-[#00e599]/25 shadow-[0_0_10px_rgba(0,229,153,0.1)]'
-                    : 'bg-[#1e2025] text-[#8a8f98] border border-[#2a2d35] hover:bg-[#252830]'
-                    }`}
-                >
-                  {account.monitoringEnabled ? <CheckCircle className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
-                  {account.monitoringEnabled ? 'ON' : 'OFF'}
-                </button>
               </div>
             </div>
 

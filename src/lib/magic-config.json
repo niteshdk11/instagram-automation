@@ -1,0 +1,167 @@
+{
+    "currency": "INR",
+    "post": {
+        "metrics": [
+            {
+                "key": "likes",
+                "label": "Likes",
+                "icon": "heart",
+                "max": 100000,
+                "step": 100,
+                "defaultValue": 300,
+                "pricePerThousand": 18,
+                "visible": true,
+                "enabled": true,
+                "defaultSelected": true
+            },
+            {
+                "key": "views",
+                "label": "Views",
+                "icon": "eye",
+                "max": 1000000,
+                "step": 1000,
+                "defaultValue": 2000,
+                "pricePerThousand": 12,
+                "visible": true,
+                "enabled": true,
+                "defaultSelected": true
+            },
+            {
+                "key": "shares",
+                "label": "Shares",
+                "icon": "share",
+                "max": 100000,
+                "step": 100,
+                "defaultValue": 500,
+                "pricePerThousand": 24,
+                "visible": true,
+                "enabled": true,
+                "defaultSelected": true
+            },
+            {
+                "key": "reposts",
+                "label": "Reposts",
+                "icon": "repeat",
+                "max": 100000,
+                "step": 100,
+                "defaultValue": 100,
+                "pricePerThousand": 28,
+                "visible": true,
+                "enabled": true,
+                "defaultSelected": true
+            },
+            {
+                "key": "comments",
+                "label": "Comments",
+                "icon": "message",
+                "max": 10000,
+                "step": 10,
+                "defaultValue": 15,
+                "pricePerThousand": 45,
+                "visible": true,
+                "enabled": true,
+                "defaultSelected": true
+            }
+        ]
+    },
+    "accountWeekly": {
+        "metrics": [
+            {
+                "key": "followers",
+                "label": "Followers",
+                "icon": "users",
+                "max": 100000,
+                "step": 100,
+                "defaultValue": 300,
+                "pricePerThousand": 35,
+                "visible": true,
+                "enabled": true,
+                "defaultSelected": true
+            },
+            {
+                "key": "likes",
+                "label": "Likes",
+                "icon": "heart",
+                "max": 100000,
+                "step": 100,
+                "defaultValue": 1000,
+                "pricePerThousand": 18,
+                "visible": true,
+                "enabled": true,
+                "defaultSelected": true
+            },
+            {
+                "key": "viewsPerPost",
+                "label": "Views / Post",
+                "icon": "eye",
+                "max": 1000000,
+                "step": 1000,
+                "defaultValue": 2000,
+                "pricePerThousand": 12,
+                "visible": true,
+                "enabled": true,
+                "defaultSelected": true
+            },
+            {
+                "key": "sharesPerPost",
+                "label": "Shares / Post",
+                "icon": "share",
+                "max": 100000,
+                "step": 100,
+                "defaultValue": 500,
+                "pricePerThousand": 24,
+                "visible": true,
+                "enabled": true,
+                "defaultSelected": false
+            },
+            {
+                "key": "repostsPerPost",
+                "label": "Reposts / Post",
+                "icon": "repeat",
+                "max": 100000,
+                "step": 100,
+                "defaultValue": 100,
+                "pricePerThousand": 28,
+                "visible": true,
+                "enabled": true,
+                "defaultSelected": false
+            },
+            {
+                "key": "commentsPerPost",
+                "label": "Comments / Post",
+                "icon": "message",
+                "max": 10000,
+                "step": 10,
+                "defaultValue": 15,
+                "pricePerThousand": 45,
+                "visible": true,
+                "enabled": true,
+                "defaultSelected": false
+            },
+            {
+                "key": "totalPosts",
+                "label": "Total Posts",
+                "icon": "list",
+                "max": 30,
+                "step": 1,
+                "defaultValue": 5,
+                "pricePerThousand": 80,
+                "visible": true,
+                "enabled": true,
+                "defaultSelected": true
+            },
+            {
+                "key": "storyViewsPerDay",
+                "label": "Story Views / Day",
+                "icon": "book",
+                "max": 100000,
+                "step": 100,
+                "defaultValue": 300,
+                "pricePerThousand": 15,
+                "visible": true,
+                "enabled": true,
+                "defaultSelected": false
+            }
+        ]
+    }
+}

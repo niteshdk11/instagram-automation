@@ -3,6 +3,8 @@
 import { useEffect, useState, useCallback, type ReactNode } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import DashboardLayout from '@/components/DashboardLayout'
+import AccountMagicButton from '@/components/AccountMagicButton'
+import PostMagicButton from '@/components/PostMagicButton'
 import toast from 'react-hot-toast'
 
 interface MediaItem {
@@ -60,6 +62,7 @@ export default function AccountDetailPage() {
   const [fetchedPosts, setFetchedPosts] = useState<FetchedPost[]>([])
   const [loading, setLoading] = useState(true)
   const [fetchingPosts, setFetchingPosts] = useState(false)
+  const [openMagicPostId, setOpenMagicPostId] = useState<string | null>(null)
 
   useEffect(() => {
     loadAccountData()
@@ -165,8 +168,6 @@ export default function AccountDetailPage() {
 
   const posts = media.filter(m => m.mediaType === 'POST')
   const reels = media.filter(m => m.mediaType === 'REEL')
-  const fetchedPostsList = fetchedPosts.filter(p => p.type === 'post')
-  const fetchedReelsList = fetchedPosts.filter(p => p.type === 'reel')
 
   return (
     <DashboardLayout title="Account Details">
@@ -174,13 +175,19 @@ export default function AccountDetailPage() {
 
 
         {/* Profile Info Section */}
-        <div className="mb-4">
+        <div className="relative mb-4">
           <button
             onClick={() => router.push('/dashboard/accounts')}
             className="mb-2 text-sm text-[#8a8f98] hover:text-white transition-colors"
           >
             ← Back to Accounts
           </button>
+          <div className="absolute right-0 top-0">
+            <AccountMagicButton
+              accountId={account.id}
+              automationActive={account.monitoringEnabled}
+            />
+          </div>
           <div className="text-center ">
             <div className="flex justify-center mb-2">
               {account.profileImageUrl && (
@@ -246,6 +253,13 @@ export default function AccountDetailPage() {
                   <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center">
                     <span className="text-white text-sm">Open on Instagram</span>
                   </div>
+                  <PostMagicButton
+                    accountId={account.id}
+                    postId={item.id}
+                    isOpen={openMagicPostId === item.id}
+                    onOpen={() => setOpenMagicPostId(item.id)}
+                    onClose={() => setOpenMagicPostId(null)}
+                  />
                 </div>
               ))}
             </div>
@@ -273,6 +287,13 @@ export default function AccountDetailPage() {
                   <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center">
                     <span className="text-white text-sm">Open on Instagram</span>
                   </div>
+                  <PostMagicButton
+                    accountId={account.id}
+                    postId={item.externalMediaId}
+                    isOpen={openMagicPostId === item.externalMediaId}
+                    onOpen={() => setOpenMagicPostId(item.externalMediaId)}
+                    onClose={() => setOpenMagicPostId(null)}
+                  />
                 </div>
               ))}
             </div>
@@ -301,6 +322,13 @@ export default function AccountDetailPage() {
                   <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center">
                     <span className="text-white text-sm">Open on Instagram</span>
                   </div>
+                  <PostMagicButton
+                    accountId={account.id}
+                    postId={item.externalMediaId}
+                    isOpen={openMagicPostId === item.externalMediaId}
+                    onOpen={() => setOpenMagicPostId(item.externalMediaId)}
+                    onClose={() => setOpenMagicPostId(null)}
+                  />
                 </div>
               ))}
             </div>
