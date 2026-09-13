@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
+import { Lock, X, CheckCircle } from 'lucide-react'
 
 interface AddAccountModalProps {
   isOpen: boolean
@@ -29,47 +30,41 @@ export default function AddAccountModal({ isOpen, onClose, onAdd, loading, exist
   const [error, setError] = useState('')
   const [isDuplicate, setIsDuplicate] = useState(false)
 
-  // Debounce refs
-  const debounceRef = useRef<NodeJS.Timeout | null>(null)
-  const abortControllerRef = useRef<AbortController | null>(null)
+  const sanitizeUsername = (value: string): string => {
+    // Only allow lowercase letters, numbers, and underscores
+    return value.replace(/[^a-z0-9_]/g, '')
+  }
 
-  // Clear debounce on unmount
+  const handleUsernameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const sanitized = sanitizeUsername(e.target.value)
+    setUsername(sanitized)
+  }
+
+  const validateUsername = (username: string): { valid: boolean; error?: string } => {
+    if (!username.trim()) {
+      return { valid: false, error: 'Username is required' }
+    }
+
+    if (username.length > 30) {
+      return { valid: false, error: 'Username must be 30 characters or less' }
+    }
+
+    if (username.length < 1) {
+      return { valid: false, error: 'Username is too short' }
+    }
+
+    return { valid: true }
+  }
+
+  // Clear preview when modal closes
   useEffect(() => {
-    return () => {
-      if (debounceRef.current) {
-        clearTimeout(debounceRef.current)
-      }
+    if (!isOpen) {
+      setUsername('')
+      setAccountPreview(null)
+      setError('')
+      setIsDuplicate(false)
     }
-  }, [])
-
-  // Debounced auto-fetch
-  useEffect(() => {
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current)
-    }
-
-    // Cancel any ongoing fetch
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort()
-      abortControllerRef.current = null
-    }
-
-    // Only debounce if modal is open and there's text
-    if (isOpen && username.trim()) {
-      debounceRef.current = setTimeout(() => {
-        handleFetchAccount()
-      }, 800) // 800ms debounce - auto fetch after user stops typing
-    }
-
-    return () => {
-      if (debounceRef.current) {
-        clearTimeout(debounceRef.current)
-      }
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort()
-      }
-    }
-  }, [username, isOpen])
+  }, [isOpen])
 
   // Check for duplicate when account preview changes
   useEffect(() => {
@@ -85,16 +80,11 @@ export default function AddAccountModal({ isOpen, onClose, onAdd, loading, exist
   }, [accountPreview, existingAccounts])
 
   const handleFetchAccount = async () => {
-    if (!username.trim()) return
-
-    // Cancel previous fetch if still running
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort()
+    const validation = validateUsername(username)
+    if (!validation.valid) {
+      setError(validation.error || 'Invalid username')
+      return
     }
-
-    // Create new abort controller for this fetch
-    const controller = new AbortController()
-    abortControllerRef.current = controller
 
     setFetching(true)
     setError('')
@@ -104,8 +94,7 @@ export default function AddAccountModal({ isOpen, onClose, onAdd, loading, exist
       const response = await fetch('/api/instagram/fetch-profile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: username.trim() }),
-        signal: controller.signal
+        body: JSON.stringify({ username: username })
       })
 
       const data = await response.json()
@@ -172,15 +161,10 @@ export default function AddAccountModal({ isOpen, onClose, onAdd, loading, exist
         }
       }
     } catch (error: any) {
-      // Ignore abort errors (user continued typing)
-      if (error.name === 'AbortError') {
-        return
-      }
       setError('Failed to fetch profile. Please try again.')
       console.error('Error:', error)
     } finally {
       setFetching(false)
-      abortControllerRef.current = null
     }
   }
 
@@ -219,9 +203,9 @@ export default function AddAccountModal({ isOpen, onClose, onAdd, loading, exist
           <h2 className="text-lg font-semibold text-white">Add Instagram Account</h2>
           <button
             onClick={onClose}
-            className="text-[#8a8f98] hover:text-white text-xl leading-none"
+            className="text-[#8a8f98] hover:text-white transition-colors"
           >
-            &times;
+            <X className="w-5 h-5" />
           </button>
         </div>
 
@@ -230,22 +214,29 @@ export default function AddAccountModal({ isOpen, onClose, onAdd, loading, exist
           <label htmlFor="username" className="block text-xs font-medium text-[#c0c4cc] mb-1.5">
             Instagram Username
           </label>
-          <input
-            id="username"
-            type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            placeholder="username"
-            className="w-full px-3.5 py-2.5 bg-[#18191c] border border-[#2a2d35] rounded-lg text-white placeholder-[#5c6068] focus:outline-none focus:border-[#00e599] focus:ring-1 focus:ring-[#00e599]/30 text-sm"
-            disabled={loading}
-            autoFocus
-          />
+          <div className="flex gap-3">
+            <input
+              id="username"
+              type="text"
+              value={username}
+              onChange={handleUsernameChange}
+              placeholder="username"
+              className="flex-1 px-3.5 py-2.5 bg-[#18191c] border border-[#2a2d35] rounded-lg text-white placeholder-[#5c6068] focus:outline-none focus:border-[#00e599] focus:ring-1 focus:ring-[#00e599]/30 text-sm"
+              disabled={loading}
+              autoFocus
+              spellCheck={false}
+            />
+            <button
+              onClick={handleFetchAccount}
+              disabled={fetching || loading}
+              className="px-4 py-2.5 bg-[#00e599] text-black font-semibold text-sm rounded-lg hover:bg-[#00c784] disabled:opacity-50 transition-all shadow-[0_0_15px_rgba(0,229,153,0.15)]"
+            >
+              {fetching ? 'Searching...' : 'Search'}
+            </button>
+          </div>
           <p className="text-xs text-[#5c6068] mt-1">
             Enter the Instagram username without @
           </p>
-          {fetching && (
-            <p className="text-xs text-[#00e599] mt-1 animate-pulse">Fetching profile from Instagram...</p>
-          )}
         </div>
 
         {/* Error Message */}

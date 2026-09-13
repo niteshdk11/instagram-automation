@@ -16,9 +16,9 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
     <div className="min-h-screen bg-[#08080a] text-[#f4f4f6]">
       <MobileHeader onMenuClick={() => setSidebarOpen(true)} title={title} />
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-      
-      <div className="lg:ml-64 pt-16 lg:pt-0 min-h-screen">
-        <div className="p-4 lg:p-8">
+
+      <div className="lg:ml-64 pt-14">
+        <div className="p-3 lg:p-8">
           {children}
         </div>
       </div>

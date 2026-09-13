@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { Activity } from 'lucide-react'
 import DashboardLayout from '@/components/DashboardLayout'
 
 interface MonitoringEvent {
@@ -75,10 +76,7 @@ export default function ActivityPage() {
   return (
     <DashboardLayout title="Activity Log">
       <div className="max-w-4xl mx-auto">
-        <div className="mb-6">
-          <h1 className="text-2xl lg:text-3xl font-bold text-white tracking-tight">Activity Log</h1>
-          <p className="text-sm text-[#8a8f98] mt-1">Monitoring events and notifications</p>
-        </div>
+        <p className="text-sm text-[#8a8f98] mb-4">Monitoring events and notifications</p>
 
         <div className="bg-[#0e0f12] border border-[#1e2026] rounded-xl p-4 lg:p-6 shadow-sm">
           {loading ? (
@@ -88,7 +86,7 @@ export default function ActivityPage() {
             </div>
           ) : events.length === 0 ? (
             <div className="text-center py-12 text-[#8a8f98]">
-              <div className="text-3xl mb-2">📊</div>
+              <Activity className="w-10 h-10 mx-auto mb-2 text-[#5c6068]" />
               <p className="font-medium text-white">No activity yet</p>
               <p className="text-xs text-[#5c6068] mt-1">Add accounts and enable monitoring to see automatic alerts</p>
             </div>

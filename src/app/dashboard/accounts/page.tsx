@@ -240,10 +240,9 @@ export default function AccountsPage() {
   return (
     <DashboardLayout title="Monitored Accounts">
       <div className="max-w-4xl mx-auto">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
           <div>
-            <h1 className="text-2xl lg:text-3xl font-bold text-white tracking-tight">Monitored Accounts</h1>
-            <p className="text-sm text-[#8a8f98] mt-1">Manage your monitored Instagram accounts</p>
+            <p className="text-sm text-[#8a8f98]">Manage your monitored Instagram accounts</p>
           </div>
           <button
             onClick={() => setShowAddModal(true)}
@@ -253,22 +252,20 @@ export default function AccountsPage() {
           </button>
         </div>
 
-        <div className="bg-[#0e0f12] border border-[#1e2026] rounded-xl p-4 lg:p-6 shadow-sm">
-          {loading ? (
-            <div className="flex items-center justify-center py-12">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#00e599]"></div>
-              <span className="ml-3 text-[#8a8f98]">Loading accounts...</span>
-            </div>
-          ) : (
-            <AccountsList
-              accounts={accounts}
-              onDelete={handleDeleteAccount}
-              onToggleMonitoring={handleToggleMonitoring}
-              onTogglePosts={handleTogglePosts}
-              onToggleReels={handleToggleReels}
-            />
-          )}
-        </div>
+        {loading ? (
+          <div className="flex items-center justify-center py-12">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#00e599]"></div>
+            <span className="ml-3 text-[#8a8f98]">Loading accounts...</span>
+          </div>
+        ) : (
+          <AccountsList
+            accounts={accounts}
+            onDelete={handleDeleteAccount}
+            onToggleMonitoring={handleToggleMonitoring}
+            onTogglePosts={handleTogglePosts}
+            onToggleReels={handleToggleReels}
+          />
+        )}
       </div>
 
       <AddAccountModal

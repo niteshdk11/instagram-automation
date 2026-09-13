@@ -1,6 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
+import { Users, Trash2, CheckCircle, XCircle } from 'lucide-react'
 
 interface Account {
   id: string
@@ -50,7 +51,7 @@ export default function AccountsList({
     <div className="space-y-4">
       {accounts.length === 0 ? (
         <div className="text-center py-12 text-[#8a8f98]">
-          <div className="text-3xl mb-2">👥</div>
+          <Users className="w-12 h-12 mx-auto mb-2 text-[#5c6068]" />
           <p className="font-medium text-white">No accounts added yet</p>
           <p className="text-xs text-[#5c6068] mt-1">Click "+ Add Account" to start monitoring an Instagram profile</p>
         </div>
@@ -78,7 +79,10 @@ export default function AccountsList({
                     @{account.username}
                   </h3>
                   {account.verified && (
-                    <span className="text-[#00e599] text-xs font-semibold px-1.5 py-0.5 rounded bg-[#00e599]/10 border border-[#00e599]/30">✓ Verified</span>
+                    <span className="text-[#00e599] text-xs font-semibold px-1.5 py-0.5 rounded bg-[#00e599]/10 border border-[#00e599]/30 flex items-center gap-1">
+                      <CheckCircle className="w-3 h-3" />
+                      Verified
+                    </span>
                   )}
                   {account.displayName && (
                     <span className="text-sm text-[#8a8f98] truncate">
@@ -117,20 +121,22 @@ export default function AccountsList({
                 {/* Delete Button */}
                 <button
                   onClick={() => onDelete(account.id)}
-                  className="text-xs text-red-400 hover:text-red-300 px-2.5 py-1 rounded hover:bg-red-500/10 transition-colors"
+                  className="text-xs text-red-400 hover:text-red-300 px-2.5 py-1 rounded hover:bg-red-500/10 transition-colors flex items-center gap-1"
                 >
+                  <Trash2 className="w-3 h-3" />
                   Delete
                 </button>
 
                 {/* Automation Toggle */}
                 <button
                   onClick={() => onToggleMonitoring(account.id, !account.monitoringEnabled)}
-                  className={`text-xs px-3 py-1.5 rounded-md font-medium transition-all ${account.monitoringEnabled
+                  className={`text-xs px-3 py-1.5 rounded-md font-medium transition-all flex items-center gap-1 ${account.monitoringEnabled
                     ? 'bg-[#00e599]/15 text-[#00e599] border border-[#00e599]/30 hover:bg-[#00e599]/25 shadow-[0_0_10px_rgba(0,229,153,0.1)]'
                     : 'bg-[#1e2025] text-[#8a8f98] border border-[#2a2d35] hover:bg-[#252830]'
                     }`}
                 >
-                  {account.monitoringEnabled ? '● ON' : '○ OFF'}
+                  {account.monitoringEnabled ? <CheckCircle className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
+                  {account.monitoringEnabled ? 'ON' : 'OFF'}
                 </button>
               </div>
             </div>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, type ReactNode } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import DashboardLayout from '@/components/DashboardLayout'
 import toast from 'react-hot-toast'
@@ -35,6 +35,19 @@ interface FetchedPost {
   id: string
   url: string
   type: 'post' | 'reel'
+}
+
+interface AccountSectionProps {
+  children: ReactNode
+  className?: string
+}
+
+function AccountSection({ children, className = '' }: AccountSectionProps) {
+  return (
+    <section className={`bg-[#0e0f12] border border-[#1e2026] rounded-xl p-4 lg:p-6 shadow-sm ${className}`}>
+      {children}
+    </section>
+  )
 }
 
 export default function AccountDetailPage() {
@@ -161,14 +174,14 @@ export default function AccountDetailPage() {
         {/* Back Button */}
         <button
           onClick={() => router.push('/dashboard/accounts')}
-          className="mb-6 text-sm text-[#8a8f98] hover:text-white transition-colors"
+          className="mb-4 text-sm text-[#8a8f98] hover:text-white transition-colors"
         >
           ← Back to Accounts
         </button>
 
         {/* Profile Info Section */}
-        <div className="bg-[#0e0f12] border border-[#1e2026] rounded-xl p-4 lg:p-6 shadow-sm mb-6">
-          <div className="text-center py-3 bg-[#16181d] border border-[#22252b] rounded-lg p-4 lg:p-6">
+        <AccountSection className="mb-4">
+          <div className="text-center py-3 p-4 lg:p-6">
             <div className="flex justify-center mb-2">
               {account.profileImageUrl && (
                 <img
@@ -205,10 +218,10 @@ export default function AccountDetailPage() {
               <p className="text-sm text-[#c0c4cc] mt-3 italic line-clamp-2">{account.bio}</p>
             )}
           </div>
-        </div>
+        </AccountSection>
 
         {/* Fetched Posts & Reels Combined Section */}
-        <div className="bg-[#0e0f12] border border-[#1e2026] rounded-xl p-4 lg:p-6 shadow-sm mb-6">
+        <AccountSection className="mb-4">
           {fetchingPosts ? (
             <div className="flex items-center justify-center py-8">
               <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#00e599]"></div>
@@ -239,11 +252,11 @@ export default function AccountDetailPage() {
           ) : (
             <p className="text-sm text-[#8a8f98]">No posts found</p>
           )}
-        </div>
+        </AccountSection>
 
         {/* Database Posts Section */}
         {account.monitorPosts && posts.length > 0 && (
-          <div className="bg-[#0e0f12] border border-[#1e2026] rounded-xl p-4 lg:p-6 shadow-sm mb-6">
+          <AccountSection className="mb-4">
             <h2 className="text-base lg:text-lg font-semibold text-white mb-4">Monitored Posts</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
               {posts.map((item) => (
@@ -263,12 +276,12 @@ export default function AccountDetailPage() {
                 </div>
               ))}
             </div>
-          </div>
+          </AccountSection>
         )}
 
         {/* Database Reels Section */}
         {account.monitorReels && reels.length > 0 && (
-          <div className="bg-[#0e0f12] border border-[#1e2026] rounded-xl p-4 lg:p-6 shadow-sm">
+          <AccountSection>
             <h2 className="text-base lg:text-lg font-semibold text-white mb-4">Monitored Reels</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
               {reels.map((item) => (
@@ -291,7 +304,7 @@ export default function AccountDetailPage() {
                 </div>
               ))}
             </div>
-          </div>
+          </AccountSection>
         )}
       </div>
     </DashboardLayout>

@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
+import { Home, Users, BarChart3, User, LogOut } from 'lucide-react'
 
 interface SidebarProps {
   isOpen: boolean
@@ -35,10 +36,10 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   }
 
   const navItems = [
-    { path: '/dashboard', label: 'Dashboard', icon: '🏠' },
-    { path: '/dashboard/accounts', label: 'Accounts', icon: '👥' },
-    { path: '/dashboard/activity', label: 'Activity', icon: '📊' },
-    { path: '/profile', label: 'Profile', icon: '👤' },
+    { path: '/dashboard', label: 'Dashboard', icon: Home },
+    { path: '/dashboard/accounts', label: 'Accounts', icon: Users },
+    { path: '/dashboard/activity', label: 'Activity', icon: BarChart3 },
+    { path: '/profile', label: 'Profile', icon: User },
   ]
 
   if (!mounted) {
@@ -59,7 +60,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       <div className={`
         fixed left-0 top-0 h-screen bg-[#08080a] border-r border-[#16171b] flex flex-col z-50 transition-transform duration-300 ease-in-out
         ${isOpen ? 'translate-x-0' : '-translate-x-full'}
-        lg:translate-x-0 lg:static lg:w-64 w-64
+        lg:translate-x-0 lg:fixed lg:w-64 w-64
+        overflow-y-auto
       `}>
         {/* Logo */}
         <div className="p-6 border-b border-[#16171b]">
@@ -85,7 +87,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                       : 'text-[#8a8f98] hover:text-[#f4f4f6] hover:bg-[#0e0f12]'
                       }`}
                   >
-                    <span className="text-base">{item.icon}</span>
+                    <item.icon className="w-5 h-5" />
                     <span>{item.label}</span>
                   </Link>
                 </li>
@@ -100,7 +102,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             onClick={handleLogout}
             className="flex items-center gap-3 px-3.5 py-2.5 w-full rounded-lg text-sm text-[#8a8f98] hover:text-red-400 hover:bg-red-500/10 transition-colors"
           >
-            <span className="text-base">🚪</span>
+            <LogOut className="w-5 h-5" />
             <span>Logout</span>
           </button>
         </div>
