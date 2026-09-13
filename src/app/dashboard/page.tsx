@@ -22,8 +22,8 @@ export default function Dashboard() {
   const [media, setMedia] = useState<MediaItem[]>([])
 
   const sanitizeUsername = (value: string): string => {
-    // Only allow lowercase letters, numbers, and underscores
-    return value.replace(/[^a-z0-9_]/g, '')
+    // Only allow lowercase letters, numbers, underscores, and periods
+    return value.replace(/[^a-z0-9_.]/g, '')
   }
 
   const handleUsernameChange = (e: React.ChangeEvent<HTMLInputElement>) => {

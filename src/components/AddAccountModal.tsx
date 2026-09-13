@@ -31,8 +31,8 @@ export default function AddAccountModal({ isOpen, onClose, onAdd, loading, exist
   const [isDuplicate, setIsDuplicate] = useState(false)
 
   const sanitizeUsername = (value: string): string => {
-    // Only allow lowercase letters, numbers, and underscores
-    return value.replace(/[^a-z0-9_]/g, '')
+    // Only allow lowercase letters, numbers, underscores, and periods
+    return value.replace(/[^a-z0-9_.]/g, '')
   }
 
   const handleUsernameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
