@@ -154,7 +154,7 @@ export default function AccountDetailPage() {
           <p className="text-[#8a8f98]">Account not found</p>
           <button
             onClick={() => router.push('/dashboard/accounts')}
-            className="mt-4 px-4 py-2 bg-[#00e599] text-black font-semibold text-sm rounded-lg hover:bg-[#00c784]"
+            className="mt-2 px-4 py-2 bg-[#00e599] text-black font-semibold text-sm rounded-lg hover:bg-[#00c784]"
           >
             Back to Accounts
           </button>
@@ -171,17 +171,17 @@ export default function AccountDetailPage() {
   return (
     <DashboardLayout title="Account Details">
       <div className="max-w-6xl mx-auto">
-        {/* Back Button */}
-        <button
-          onClick={() => router.push('/dashboard/accounts')}
-          className="mb-4 text-sm text-[#8a8f98] hover:text-white transition-colors"
-        >
-          ← Back to Accounts
-        </button>
+
 
         {/* Profile Info Section */}
-        <AccountSection className="mb-4">
-          <div className="text-center py-3 p-4 lg:p-6">
+        <div className="mb-4">
+          <button
+            onClick={() => router.push('/dashboard/accounts')}
+            className="mb-2 text-sm text-[#8a8f98] hover:text-white transition-colors"
+          >
+            ← Back to Accounts
+          </button>
+          <div className="text-center ">
             <div className="flex justify-center mb-2">
               {account.profileImageUrl && (
                 <img
@@ -218,7 +218,7 @@ export default function AccountDetailPage() {
               <p className="text-sm text-[#c0c4cc] mt-3 italic line-clamp-2">{account.bio}</p>
             )}
           </div>
-        </AccountSection>
+        </div>
 
         {/* Fetched Posts & Reels Combined Section */}
         <AccountSection className="mb-4">
