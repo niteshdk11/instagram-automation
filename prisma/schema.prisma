@@ -82,6 +82,9 @@ model MonitoringEvent {
   detectedAt        DateTime @default(now())
   notificationStatus String  @default("pending")
   notificationSentAt DateTime?
+  notificationAttemptedAt DateTime?
+  notificationRecipient String?
+  detail String?
   createdAt         DateTime @default(now())
 
   profile InstagramProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)

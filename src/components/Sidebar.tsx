@@ -2,8 +2,8 @@
 
 import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { useState, useEffect } from 'react'
-import { Home, Users, BarChart3, User, LogOut } from 'lucide-react'
+import { authClient } from '@/lib/auth/client'
+import { Home, User, LogOut } from 'lucide-react'
 
 interface SidebarProps {
   isOpen: boolean
@@ -13,16 +13,11 @@ interface SidebarProps {
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname()
   const router = useRouter()
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
   const handleLogout = async () => {
     try {
-      await fetch('/api/auth/logout', { method: 'POST' })
-      router.push('/login')
+      await authClient.signOut()
+      router.replace('/auth/sign-in')
+      router.refresh()
     } catch (error) {
       console.error('Logout error:', error)
     }
@@ -36,15 +31,9 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   }
 
   const navItems = [
-    { path: '/dashboard', label: 'Dashboard', icon: Home },
-    { path: '/dashboard/accounts', label: 'Accounts', icon: Users },
-    { path: '/dashboard/activity', label: 'Activity', icon: BarChart3 },
+    { path: '/dashboard', label: 'Monitoring', icon: Home },
     { path: '/profile', label: 'Profile', icon: User },
   ]
-
-  if (!mounted) {
-    return null
-  }
 
   return (
     <>

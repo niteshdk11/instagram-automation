@@ -1,267 +1,199 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import Link from 'next/link'
 import DashboardLayout from '@/components/DashboardLayout'
 
-interface MediaItem {
+interface Account {
   id: string
-  externalMediaId: string
-  permalink: string
-  mediaType: 'POST' | 'REEL'
-  thumbnailUrl?: string
-  publishedAt?: string
-  firstSeenAt: string
+  username: string
+  displayName: string | null
+  profileUrl: string
+  monitoringEnabled: boolean
+  lastCheckedAt: string | null
+  lastError: string | null
+}
+
+interface ProfilePreview {
+  profileImageUrl: string | null
+  postCount: number | null
+  followerCount: number | null
+  followingCount: number | null
+  bio: string | null
+  username: string
+  displayName: string | null
+  profileUrl: string
+}
+
+async function requestJson<T>(url: string, options?: RequestInit): Promise<T> {
+  const response = await fetch(url, options)
+  if (response.redirected) throw new Error('Sign in again to continue.')
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.error || 'The request failed.')
+  return data
+}
+
+function withJson(method: string, body: object): RequestInit {
+  return { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
 }
 
 export default function Dashboard() {
-  const [searchUsername, setSearchUsername] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [accounts, setAccounts] = useState<Account[] | null>(null)
+  const [username, setUsername] = useState('')
+  const [preview, setPreview] = useState<ProfilePreview | null>(null)
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [profileStatus, setProfileStatus] = useState<'ok' | 'private' | 'not_found' | null>(null)
-  const [previewProfile, setPreviewProfile] = useState<any>(null)
-  const [media, setMedia] = useState<MediaItem[]>([])
 
-  const sanitizeUsername = (value: string): string => {
-    // Convert to lowercase first, then only allow lowercase letters, numbers, underscores, and periods
-    const lowercased = value.toLowerCase()
-    return lowercased.replace(/[^a-z0-9_.]/g, '')
-  }
+  const refresh = useCallback(async () => {
+    const { accounts } = await requestJson<{ accounts: Account[] }>('/api/accounts', { cache: 'no-store' })
+    setAccounts(accounts)
+  }, [])
 
-  const handleUsernameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const sanitized = sanitizeUsername(e.target.value)
-    setSearchUsername(sanitized)
-  }
+  useEffect(() => {
+    const load = () => void refresh().catch(error => setError(error.message))
+    load()
+    const timer = window.setInterval(load, 30_000)
+    return () => window.clearInterval(timer)
+  }, [refresh])
 
-  const validateUsername = (username: string): { valid: boolean; error?: string } => {
-    if (!username.trim()) {
-      return { valid: false, error: 'Username is required' }
-    }
-
-    if (username.length > 30) {
-      return { valid: false, error: 'Username must be 30 characters or less' }
-    }
-
-    if (username.length < 1) {
-      return { valid: false, error: 'Username is too short' }
-    }
-
-    return { valid: true }
-  }
-
-  const handleSearchProfile = async () => {
-    const validation = validateUsername(searchUsername)
-    if (!validation.valid) {
-      setError(validation.error || 'Invalid username')
-      return
-    }
-
-    setLoading(true)
+  async function run(action: () => Promise<void>) {
+    setBusy(true)
     setError('')
-    setPreviewProfile(null)
-    setProfileStatus(null)
-    setMedia([])
-
     try {
-      const response = await fetch('/api/instagram/fetch-profile', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: searchUsername })
-      })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        if (data.code === 'PROFILE_NOT_FOUND') {
-          setProfileStatus('not_found')
-          setError('Instagram profile not found. Please check the username and try again.')
-        } else if (data.code === 'PRIVATE_PROFILE') {
-          setProfileStatus('private')
-          setPreviewProfile(data.profileData)
-          setError('This account is private. Automation is not available for private accounts.')
-        } else {
-          throw new Error(data.error || 'Failed to fetch profile')
-        }
-        setLoading(false)
-        return
-      }
-
-      setProfileStatus('ok')
-      setPreviewProfile(data.profile)
-      setMedia(data.media || [])
+      await action()
     } catch (error) {
-      console.error('Error searching profile:', error)
-      setError(error instanceof Error ? error.message : 'Failed to fetch Instagram profile')
+      setError(error instanceof Error ? error.message : 'The request failed.')
     } finally {
-      setLoading(false)
+      setBusy(false)
     }
   }
 
-  const formatNumber = (num?: number) => {
-    if (!num) return '0'
-    if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`
-    if (num >= 1000) return `${(num / 1000).toFixed(1)}K`
-    return num.toString()
+  function lookup(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setPreview(null)
+    void run(async () => {
+      const { profile } = await requestJson<{ profile: ProfilePreview }>('/api/instagram/fetch-profile', withJson('POST', { username }))
+      setPreview(profile)
+    })
   }
 
   return (
-    <DashboardLayout title="Dashboard">
-      <div className="max-w-4xl mx-auto space-y-4 lg:space-y-6">
-        <p className="text-sm text-[#8a8f98]">Search and preview Instagram profiles</p>
+    <DashboardLayout title="Instagram monitoring">
+      <div className="mx-auto max-w-3xl space-y-8">
+        <header>
+          <h1 className="text-3xl font-semibold text-white">Instagram monitoring</h1>
+          <p className="mt-2 text-sm text-[#a2a7b0]">Active profiles are checked every five minutes. New posts and reels trigger a Gmail alert.</p>
+        </header>
 
-        {/* Search Section */}
-        <div className="bg-[#0e0f12] border border-[#1e2026] rounded-xl p-4 lg:p-6 shadow-sm">
-          <h2 className="text-base font-semibold text-white mb-3">
-            Search Instagram Profile
-          </h2>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <input
-              type="text"
-              value={searchUsername}
-              onChange={handleUsernameChange}
-              placeholder="username"
-              className="flex-1 px-3.5 py-2.5 bg-[#141519] border border-[#22242c] rounded-lg text-white placeholder-[#5c6068] focus:outline-none focus:border-[#00e599] focus:ring-1 focus:ring-[#00e599]/30 text-sm transition-all"
-              onKeyDown={(e) => e.key === 'Enter' && handleSearchProfile()}
-              spellCheck={false}
-            />
-            <button
-              onClick={handleSearchProfile}
-              disabled={loading}
-              className="px-5 py-2.5 bg-[#00e599] text-black font-semibold text-sm rounded-lg hover:bg-[#00c784] disabled:opacity-50 transition-all shadow-[0_0_15px_rgba(0,229,153,0.15)]"
-            >
-              {loading ? 'Searching...' : 'Search'}
-            </button>
-          </div>
-          {error && (
-            <div className="mt-3 text-sm text-red-400 bg-red-500/10 border border-red-500/20 px-3 py-2 rounded-lg">
-              {error}
+        <section className="rounded-xl border border-[#26282e] bg-[#0e0f12] p-5">
+          <form onSubmit={lookup} className="space-y-2">
+            <label htmlFor="username" className="text-sm font-medium">Instagram username</label>
+            <div className="flex flex-wrap gap-2">
+              <input id="username" value={username} onChange={event => {
+                setUsername(event.target.value)
+                setPreview(null)
+              }} placeholder="@username" maxLength={31} required disabled={busy}
+                className="min-w-40 flex-1 rounded-lg border border-[#363940] bg-[#08080a] px-3 py-2" />
+              <button disabled={busy} className="rounded-lg bg-[#00e599] px-4 py-2 text-sm font-semibold text-[#08080a] disabled:opacity-50">
+                Fetch profile
+              </button>
             </div>
+          </form>
+
+          {preview && (
+            <article aria-label="Instagram profile preview" className="mt-5 overflow-hidden rounded-xl border border-[#30333b] bg-[#090a0d]">
+              <div className="p-4 sm:p-6">
+                <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-4 sm:gap-x-7">
+                  <div className="grid size-16 place-items-center overflow-hidden rounded-full border border-[#363940] bg-[#181b21] text-xl font-semibold sm:row-span-2 sm:size-24 sm:text-3xl">
+                    {preview.profileImageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={preview.profileImageUrl} alt={preview.username + ' profile photo'}
+                        width={96} height={96} referrerPolicy="no-referrer" className="size-full object-cover" />
+                    ) : <span aria-hidden="true">{preview.username.charAt(0).toUpperCase()}</span>}
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="break-words text-lg font-semibold text-white sm:text-2xl">{preview.displayName || preview.username}</h2>
+                    <a className="break-all text-sm text-[#a2a7b0] hover:text-white hover:underline"
+                      href={preview.profileUrl} target="_blank" rel="noreferrer">@{preview.username}</a>
+                  </div>
+                  <dl className="col-span-2 grid grid-cols-3 divide-x divide-[#26282e] text-center sm:col-span-1 sm:text-left">
+                    {[
+                      { label: 'Posts', count: preview.postCount },
+                      { label: 'Followers', count: preview.followerCount },
+                      { label: 'Following', count: preview.followingCount }
+                    ].map(({ label, count }) => (
+                      <div key={label} className="flex flex-col px-2 first:pl-0 sm:px-4">
+                        <dt className="order-2 mt-0.5 text-xs text-[#a2a7b0] sm:text-sm">{label}</dt>
+                        <dd className="text-base font-semibold tabular-nums text-white sm:text-lg">
+                          {typeof count === 'number' ? count.toLocaleString() : <span aria-label="Unavailable">?</span>}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+                {preview.bio && <p className="mt-5 whitespace-pre-line break-words text-sm leading-relaxed text-[#dadddf]">{preview.bio}</p>}
+              </div>
+              <div className="flex justify-end border-t border-[#26282e] px-4 py-3 sm:px-6">
+              <button disabled={busy} className="rounded-lg bg-[#00e599] px-4 py-2 text-sm font-semibold text-[#08080a] disabled:opacity-50"
+                onClick={() => void run(async () => {
+                  await requestJson('/api/accounts', withJson('POST', { username: preview.username }))
+                  setPreview(null)
+                  setUsername('')
+                  await refresh()
+                })}>
+                Start monitoring
+              </button>
+              </div>
+            </article>
           )}
+        </section>
+
+        <div aria-live="polite">
+          {busy && <p className="text-sm text-[#a2a7b0]">Working…</p>}
+          {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
         </div>
 
-        {/* Preview Section */}
-        {previewProfile && (
-          <div className="bg-[#0e0f12] border border-[#1e2026] rounded-xl p-4 lg:p-6 shadow-sm">
-            <h2 className="text-base font-semibold text-white mb-4">
-              Profile Preview
-            </h2>
-
-            {profileStatus === 'private' && (
-              <div className="border-t border-[#1e2026] pt-4">
-                <div className="flex flex-col sm:flex-row items-start space-y-4 sm:space-y-0 sm:space-x-4">
-                  {previewProfile.profilePicture && (
-                    <img
-                      src={previewProfile.profilePicture}
-                      alt={previewProfile.username}
-                      className="w-16 h-16 rounded-full object-cover border border-[#22242c]"
-                    />
-                  )}
-                  <div className="flex-1">
-                    <h3 className="text-lg font-semibold text-white">
-                      @{previewProfile.username}
-                    </h3>
-                    <div className="flex gap-6 mt-2">
-                      <div className="text-center">
-                        <div className="text-lg font-bold text-white">{formatNumber(previewProfile.followers)}</div>
-                        <div className="text-xs text-[#5c6068]">Followers</div>
-                      </div>
-                      <div className="w-px bg-[#2a2d35]"></div>
-                      <div className="text-center">
-                        <div className="text-lg font-bold text-white">{formatNumber(previewProfile.following)}</div>
-                        <div className="text-xs text-[#5c6068]">Following</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="mt-4 p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg">
-                  <p className="text-sm text-amber-300">
-                    This account is private. Automation is not available for private accounts.
+        <section>
+          <h2 className="mb-3 text-lg font-semibold">Monitored profiles</h2>
+          {accounts?.length === 0 && <p className="text-sm text-[#a2a7b0]">Add an Instagram profile to get started.</p>}
+          {!accounts && !error && <p className="text-sm text-[#a2a7b0]">Loading profiles…</p>}
+          <ul className="space-y-3">
+            {accounts?.map(account => (
+              <li key={account.id} className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-[#26282e] bg-[#0e0f12] p-4">
+                <div>
+                  <Link href={'/dashboard/accounts/' + account.id} className="font-semibold hover:underline">
+                    @{account.username}
+                  </Link>
+                  <p className="mt-1 text-sm text-[#a2a7b0]">
+                    {account.monitoringEnabled ? 'Active' : 'Paused'}
+                    {account.lastCheckedAt && ' · Last checked ' + new Date(account.lastCheckedAt).toLocaleString()}
                   </p>
+                  {account.lastError && <p className="mt-1 text-sm text-red-400">{account.lastError}</p>}
                 </div>
-              </div>
-            )}
-
-            {profileStatus === 'ok' && (
-              <div className="border-t border-[#1e2026] pt-4">
-                <div className="flex flex-col sm:flex-row items-start space-y-4 sm:space-y-0 sm:space-x-4">
-                  {previewProfile.profileImageUrl && (
-                    <img
-                      src={previewProfile.profileImageUrl}
-                      alt={previewProfile.displayName || previewProfile.username}
-                      className="w-16 h-16 rounded-full object-cover border border-[#22242c]"
-                    />
-                  )}
-                  <div className="flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-lg font-semibold text-white">
-                        @{previewProfile.username}
-                      </h3>
-                      {previewProfile.verified && (
-                        <span className="text-[#00e599] text-xs font-semibold px-2 py-0.5 rounded-full bg-[#00e599]/10 border border-[#00e599]/30">✓ Verified</span>
-                      )}
-                    </div>
-                    {previewProfile.displayName && (
-                      <p className="text-sm text-[#8a8f98]">{previewProfile.displayName}</p>
-                    )}
-                    {previewProfile.category && (
-                      <p className="text-xs text-[#5c6068] mt-0.5">{previewProfile.category}</p>
-                    )}
-                    <div className="flex gap-6 mt-2">
-                      <div className="text-center">
-                        <div className="text-lg font-bold text-white">{formatNumber(previewProfile.followerCount)}</div>
-                        <div className="text-xs text-[#5c6068]">Followers</div>
-                      </div>
-                      <div className="w-px bg-[#2a2d35]"></div>
-                      <div className="text-center">
-                        <div className="text-lg font-bold text-white">{formatNumber(previewProfile.followingCount)}</div>
-                        <div className="text-xs text-[#5c6068]">Following</div>
-                      </div>
-                    </div>
-                  </div>
+                <div className="flex flex-wrap gap-3 text-sm">
+                  <Link href={'/dashboard/accounts/' + account.id} className="rounded-md border border-[#363940] px-3 py-1.5 hover:bg-white/5">View log</Link>
+                  <button className="rounded-md border border-[#363940] px-3 py-1.5 disabled:opacity-50" disabled={busy}
+                    onClick={() => void run(async () => {
+                      await requestJson('/api/accounts/' + account.id, withJson('PATCH', { monitoringEnabled: !account.monitoringEnabled }))
+                      await refresh()
+                    })}>
+                    {account.monitoringEnabled ? 'Pause' : 'Resume'}
+                  </button>
+                  <button className="px-2 text-[#a2a7b0] hover:text-red-400 disabled:opacity-50" disabled={busy}
+                    onClick={() => {
+                      if (!window.confirm('Remove @' + account.username + ' from monitoring?')) return
+                      void run(async () => {
+                        await requestJson('/api/accounts/' + account.id, { method: 'DELETE' })
+                        await refresh()
+                      })
+                    }}>
+                    Remove
+                  </button>
                 </div>
-                {previewProfile.bio && (
-                  <div className="mt-4 p-3 bg-[#131418] border border-[#1e2026] rounded-lg">
-                    <p className="text-sm text-[#c0c4cc]">{previewProfile.bio}</p>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Media Section */}
-        {media.length > 0 && (
-          <div className="bg-[#0e0f12] border border-[#1e2026] rounded-xl p-4 lg:p-6 shadow-sm">
-            <h2 className="text-base font-semibold text-white mb-4">
-              Recent Media ({media.length})
-            </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-              {media.map((item) => (
-                <a
-                  key={item.id}
-                  href={item.permalink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group relative aspect-square bg-[#141519] rounded-lg overflow-hidden border border-[#1e2026] hover:border-[#00e599] transition-all"
-                >
-                  {item.thumbnailUrl ? (
-                    <img
-                      src={item.thumbnailUrl}
-                      alt={item.mediaType}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-[#5c6068]">
-                      {item.mediaType === 'REEL' ? '🎬' : '📷'}
-                    </div>
-                  )}
-                  <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-sm px-2 py-1 rounded text-xs text-white">
-                    {item.mediaType}
-                  </div>
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </DashboardLayout>
   )

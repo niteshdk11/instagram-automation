@@ -6,8 +6,8 @@ const authProxy = auth.middleware({ loginUrl: '/auth/sign-in' });
 export function proxy(request: Parameters<typeof authProxy>[0]) {
   const pathname = request.nextUrl.pathname;
 
-  // Never redirect auth routes (like /auth/email-verification, /auth/reset-password) to sign-in
-  if (pathname.startsWith('/auth/')) {
+  // Keep auth callbacks and uptime probes reachable without a session.
+  if (pathname.startsWith('/auth/') || pathname === '/api/health') {
     return NextResponse.next();
   }
 
